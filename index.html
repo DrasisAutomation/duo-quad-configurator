@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lumi Configurator</title>
+    <style>
+        :root {
+            --bg: #ffffff;
+            --square-bg: #1e293b;
+            --square-border: #e2e8f0;
+            --gap: 3px;
+            --pad: 12px;
+            --radius: 8px;
+            --shadow: 0 10px 30px rgba(2, 6, 23, 0.1);
+            --header-bg: #1e293b;
+            --footer-bg: #1e293b;
+            --text-light: #f8fafc;
+            --accent: #3b82f6;
+            --border-color: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100svh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+            color: #0b1220;
+            background-color: var(--bg);
+        }
+
+        /* Header Styles */
+        header {
+            background-color: var(--header-bg);
+            color: var(--text-light);
+            padding: 1rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background-color: var(--accent);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        .btn-primary {
+            background-color: var(--accent);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Main Content Styles */
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .title {
+            color: #1e293b;
+            font-weight: 600;
+            letter-spacing: 0.2px;
+            margin-bottom: 2rem;
+            text-align: center;
+            font-size: 1.5rem;
+        }
+
+        /* The square container (2 rows, 1 column) */
+        .square {
+            width: min(92vmin, 520px);
+            aspect-ratio: 1 / 1;
+            border-radius: var(--radius);
+            border: 1px solid var(--square-border);
+            display: grid;
+            grid-template-columns: 1fr;
+            /* Single column */
+            grid-template-rows: repeat(2, 1fr);
+            /* Two rows */
+            gap: var(--gap);
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        .box {
+            border-radius: calc(var(--radius) - 8px);
+            border: 1px solid #a1a1a1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            /* Two columns within each box */
+            grid-template-rows: 1fr 1fr;
+            /* Two rows within each box */
+            font-weight: 600;
+            letter-spacing: .3px;
+            background: linear-gradient(180deg, rgba(0, 0, 0, .02), rgba(0, 0, 0, .04));
+            position: relative;
+            overflow: hidden;
+            background-color: #e1e1e1;
+        }
+
+        /* Corner positions within each box */
+        .corner {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px;
+            min-height: 40px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .top-left {
+            border-right: none;
+            border-bottom: none;
+            border-top-left-radius: 6px;
+        }
+
+        .top-right {
+            border-left: none;
+            border-bottom: none;
+            border-top-right-radius: 6px;
+        }
+
+        .bottom-left {
+            border-right: none;
+            border-top: none;
+            border-bottom-left-radius: 6px;
+        }
+
+        .bottom-right {
+            border-left: none;
+            border-top: none;
+            border-bottom-right-radius: 6px;
+        }
+
+        .box:hover {
+            border-style: solid;
+            background: linear-gradient(180deg, rgba(59, 130, 246, 0.05), rgba(59, 130, 246, 0.1));
+        }
+
+        /* Configuration Panel */
+        .config-panel {
+            background-color: white;
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            width: min(92vmin, 520px);
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+            border: 1px solid #e2e8f0;
+        }
+
+        .config-section {
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .config-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #1e293b;
+        }
+
+        .color-options {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .color-option {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .color-option:hover {
+            transform: scale(1.1);
+        }
+
+        .color-option.selected {
+            border-color: #1e293b;
+            transform: scale(1.1);
+        }
+
+        .engraving-options {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .engraving-option {
+            flex: 1;
+            min-width: 120px;
+            padding: 0.75rem;
+            border: 1px solid #cbd5e1;
+            border-radius: var(--radius);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .engraving-option:hover {
+            border-color: var(--accent);
+            background-color: rgba(59, 130, 246, 0.05);
+        }
+
+        .engraving-option.selected {
+            border-color: var(--accent);
+            background-color: rgba(59, 130, 246, 0.1);
+        }
+
+        /* Text Options */
+        #text-options .input-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .text-input {
+            padding: 0.5rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 0.9rem;
+            width: 100%;
+            box-sizing: border-box;
+            max-width: 100%;
+        }
+
+        /* Icon Options */
+        #icon-options .icon-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .icon-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            border: 1px dashed #cbd5e1;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            min-height: 80px;
+            background-color: rgb(133, 177, 248);
+        }
+
+        .icon-option:hover {
+            border-color: var(--accent);
+            background-color: rgba(59, 130, 246, 0.05);
+        }
+
+        .icon-option.selected {
+            border-color: var(--accent);
+            background-color: rgba(0, 98, 255, 1);
+        }
+
+        .icon-plus {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #64748b;
+        }
+
+        .icon-text {
+            font-size: 0.75rem;
+            margin-top: 0.25rem;
+            color: #ffffff;
+        }
+
+        .save-btn-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 1.5rem;
+        }
+
+        .save-btn {
+            padding: 0.75rem 2rem;
+            background-color: #10b981;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .save-btn:hover {
+            background-color: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: var(--radius);
+            width: min(95vw, 800px);
+            height: min(80vh, 600px);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #64748b;
+        }
+
+        .close-modal:hover {
+            color: #1e293b;
+        }
+
+        .icon-grid-modal {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 0.75rem;
+            overflow-y: auto;
+            flex: 1;
+            padding: 0.5rem;
+        }
+
+        .icon-modal-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            aspect-ratio: 1 / 1;
+            background-color: #000000;
+        }
+
+        .icon-modal-option:hover {
+            border-color: var(--accent);
+            background-color: #1e293b;
+        }
+
+        .icon-modal-option.selected {
+            border-color: var(--accent);
+            background-color: #1e293b;
+        }
+
+        .icon-preview {
+            width: 48px;
+            height: 48px;
+            object-fit: contain;
+            margin-bottom: 0.5rem;
+        }
+
+        .icon-number {
+            font-size: 0.7rem;
+            color: #ffffff;
+        }
+
+        /* Footer Styles */
+        footer {
+            background-color: var(--footer-bg);
+            color: var(--text-light);
+            padding: 2rem;
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .copyright {
+            margin-top: 1rem;
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+        /* Loading state for icons */
+        .icon-preview.loading {
+            background-color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #64748b;
+            font-size: 0.8rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .header-actions {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .engraving-options {
+                flex-direction: column;
+            }
+
+            .icon-grid-modal {
+                grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+            }
+
+            #text-options .input-grid,
+            #icon-options .icon-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .icon-grid-modal {
+                grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+            }
+
+            #text-options .input-grid,
+            #icon-options .icon-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* CORNER POSITIONS - EXTREME EDGES VERSION */
+        .corner {
+            display: flex;
+            min-height: 40px;
+            margin: 25px;
+            color: white;
+            border: none !important;
+            position: relative;
+        }
+
+        /* Top corners - EXTREME EDGES */
+        .top-left {
+            align-items: flex-start;
+            justify-content: flex-start;
+            padding-top: 2px;
+            padding-left: 2px;
+        }
+
+        .top-right {
+            align-items: flex-start;
+            justify-content: flex-end;
+            padding-top: 2px;
+            padding-right: 2px;
+        }
+
+        /* Bottom corners - EXTREME EDGES */
+        .bottom-left {
+            align-items: flex-end;
+            justify-content: flex-start;
+            padding-bottom: 2px;
+            padding-left: 2px;
+        }
+
+        .bottom-right {
+            align-items: flex-end;
+            justify-content: flex-end;
+            padding-bottom: 2px;
+            padding-right: 2px;
+        }
+
+        /* Remove border indicators if not needed */
+        .corner::before {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <span>Duo-Quad Tactile Configurator</span>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="window.location.href='designs.html'">View Designs</button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <h1 class="title">Engraving Style Configurator</h1>
+
+        <div class="square">
+            <!-- Box 1 (Top) -->
+            <div class="box" id="box1">
+                <div class="corner top-left" id="box1-tl"></div>
+                <div class="corner top-right" id="box1-tr"></div>
+                <div class="corner bottom-left" id="box1-bl"></div>
+                <div class="corner bottom-right" id="box1-br"></div>
+            </div>
+
+            <!-- Box 2 (Bottom) -->
+            <div class="box" id="box2">
+                <div class="corner top-left" id="box2-tl"></div>
+                <div class="corner top-right" id="box2-tr"></div>
+                <div class="corner bottom-left" id="box2-bl"></div>
+                <div class="corner bottom-right" id="box2-br"></div>
+            </div>
+        </div>
+
+        <div class="config-panel">
+            <div class="config-section">
+                <h3 class="section-title">Select Color</h3>
+                <div class="color-options">
+                    <!-- Updated color options -->
+                    <div class="color-option selected" style="background-color: #5cba48;" data-color="#5cba48"
+                        data-name="Milan Green"></div>
+                    <div class="color-option" style="background-color: #4b6365;" data-color="#4b6365"
+                        data-name="Sumatra Ash"></div>
+                    <div class="color-option" style="background-color: #e6a593;" data-color="#e6a593"
+                        data-name="Rose Gold"></div>
+                    <div class="color-option" style="background-color: #bfbfbf;" data-color="#bfbfbf"
+                        data-name="Glacier Silver"></div>
+                    <div class="color-option" style="background-color: #e5af77;" data-color="#e5af77"
+                        data-name="Luxembury Gold"></div>
+                    <div class="color-option" style="background-color: #412b14;" data-color="#412b14"
+                        data-name="Dark Brown"></div>
+                    <div class="color-option" style="background-color: #bd2367;" data-color="#bd2367"
+                        data-name="Havana Red"></div>
+                    <div class="color-option" style="background-color: #25242a;" data-color="#25242a"
+                        data-name="Mica Black"></div>
+                    <div class="color-option" style="background-color: #ecd6bf;" data-color="#ecd6bf"
+                        data-name="Champaign Gold"></div>
+                    <div class="color-option" style="background-color: #959595;" data-color="#959595"
+                        data-name="Champaign Silver"></div>
+                    <div class="color-option" style="background-color: #c2c2c7;" data-color="#c2c2c7"
+                        data-name="Snow Flake Silver"></div>
+                    <div class="color-option" style="background-color: #ef4b28;" data-color="#ef4b28"
+                        data-name="Amsterdam Orange"></div>
+                    <div class="color-option" style="background-color: #d62f35;" data-color="#d62f35"
+                        data-name="Ferrari Red"></div>
+                    <div class="color-option" style="background-color: #9fd3dc;" data-color="#9fd3dc"
+                        data-name="Hawai Blue"></div>
+                </div>
+            </div>
+
+            <div class="config-section">
+                <h3 class="section-title">Select Engraving Type</h3>
+                <div class="engraving-options">
+                    <div class="engraving-option selected" data-type="normal">Normal</div>
+                    <div class="engraving-option" data-type="text">Text</div>
+                    <div class="engraving-option" data-type="icon">Icon</div>
+                </div>
+
+                <!-- Normal Engraving (hidden by default) -->
+                <div id="normal-options" class="engraving-type-options">
+                    <p>Normal engraving selected. Dashes will appear on all 8 corners.</p>
+                </div>
+
+                <!-- Text Engraving (hidden by default) -->
+                <div id="text-options" class="engraving-type-options" style="display: none;">
+                    <p>Enter text for each corner (max 7 characters):</p>
+                    <div class="input-grid">
+                        <input type="text" class="text-input" placeholder="Box1 TL" data-position="1" maxlength="7">
+                        <input type="text" class="text-input" placeholder="Box1 TR" data-position="2" maxlength="7">
+                        <input type="text" class="text-input" placeholder="Box1 BL" data-position="3" maxlength="7">
+                        <input type="text" class="text-input" placeholder="Box1 BR" data-position="4" maxlength="7">
+                        <input type="text" class="text-input" placeholder="Box2 TL" data-position="5" maxlength="7">
+                        <input type="text" class="text-input" placeholder="Box2 TR" data-position="6" maxlength="7">
+                        <input type="text" class="text-input" placeholder="Box2 BL" data-position="7" maxlength="7">
+                        <input type="text" class="text-input" placeholder="Box2 BR" data-position="8" maxlength="7">
+                    </div>
+                </div>
+
+                <!-- Icon Engraving (hidden by default) -->
+                <div id="icon-options" class="engraving-type-options" style="display: none;">
+                    <p>Select icons for each corner:</p>
+                    <div class="icon-grid">
+                        <div class="icon-option" data-position="1">
+                            <div class="icon-plus">+</div>
+                            <div class="icon-text">Box1 TL</div>
+                        </div>
+                        <div class="icon-option" data-position="2">
+                            <div class="icon-plus">+</div>
+                            <div class="icon-text">Box1 TR</div>
+                        </div>
+                        <div class="icon-option" data-position="3">
+                            <div class="icon-plus">+</div>
+                            <div class="icon-text">Box1 BL</div>
+                        </div>
+                        <div class="icon-option" data-position="4">
+                            <div class="icon-plus">+</div>
+                            <div class="icon-text">Box1 BR</div>
+                        </div>
+                        <div class="icon-option" data-position="5">
+                            <div class="icon-plus">+</div>
+                            <div class="icon-text">Box2 TL</div>
+                        </div>
+                        <div class="icon-option" data-position="6">
+                            <div class="icon-plus">+</div>
+                            <div class="icon-text">Box2 TR</div>
+                        </div>
+                        <div class="icon-option" data-position="7">
+                            <div class="icon-plus">+</div>
+                            <div class="icon-text">Box2 BL</div>
+                        </div>
+                        <div class="icon-option" data-position="8">
+                            <div class="icon-plus">+</div>
+                            <div class="icon-text">Box2 BR</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="save-btn-container">
+                <button class="save-btn" id="save-config">Save Configuration</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Icon Selection Modal -->
+    <div class="modal" id="iconModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Select an Icon</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="icon-grid-modal" id="iconGridModal">
+                <!-- Icons will be dynamically generated here -->
+            </div>
+        </div>
+    </div>
+    <!-- Design Name Modal -->
+    <div class="modal" id="designNameModal">
+        <div class="modal-content" style="width: min(95vw, 400px); height: auto;">
+            <div class="modal-header">
+                <h2 class="modal-title">Name Your Design</h2>
+                <button class="close-modal" onclick="closeNameModal()">&times;</button>
+            </div>
+            <div style="padding: 1.5rem;">
+                <div style="margin-bottom: 1rem;">
+                    <label for="design-label" style="display: block; margin-bottom: 0.5rem; font-weight: 500;">
+                        Enter a name for your design:
+                    </label>
+                    <input type="text" id="design-label" placeholder="e.g., My Switch Design"
+                        style="width: 100%; padding: 0.75rem; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 1rem;">
+                    <p style="font-size: 0.85rem; color: #64748b; margin-top: 0.5rem;">
+                        This label will be displayed in your design gallery.
+                    </p>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 1.5rem;">
+                    <button class="btn" onclick="closeNameModal()"
+                        style="padding: 0.5rem 1rem; background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1;">
+                        Cancel
+                    </button>
+                    <button id="saveDesignBtn" class="btn btn-primary"
+                        style="padding: 0.5rem 1.5rem; background-color: #10b981;">
+                        Save Design
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <footer>
+        <div class="footer-content">
+            <div class="logo">
+                <div class="logo-icon">L</div>
+                <span>Lumi Configurator</span>
+            </div>
+            <div class="copyright">
+                &copy; 2023 Lumi Configurator. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Check if we're in edit mode
+        const isEditing = sessionStorage.getItem('isEditing') === 'true';
+        const editDesignData = JSON.parse(sessionStorage.getItem('editDesignData') || 'null');
+        const editDesignId = sessionStorage.getItem('editDesignId');
+
+        // Current selected position for icon modal
+        let currentIconPosition = null;
+        let currentIcons = {
+            1: null, 2: null, 3: null, 4: null,
+            5: null, 6: null, 7: null, 8: null
+        };
+
+        // Color selection
+        const colorOptions = document.querySelectorAll('.color-option');
+        const boxes = document.querySelectorAll('.box');
+
+        // Function to load edit data
+        function loadEditData() {
+            if (!editDesignData) return;
+
+            console.log('Loading edit data:', editDesignData);
+
+            // Load color
+            const colorElement = document.querySelector(`.color-option[data-color="${editDesignData.color}"]`);
+            if (colorElement) {
+                colorOptions.forEach(opt => opt.classList.remove('selected'));
+                colorElement.classList.add('selected');
+                document.querySelectorAll('.box').forEach(box => {
+                    box.style.backgroundColor = editDesignData.color;
+                });
+            }
+
+            // Load engraving type
+            const engravingElement = document.querySelector(`.engraving-option[data-type="${editDesignData.engravingType}"]`);
+            if (engravingElement) {
+                document.querySelectorAll('.engraving-option').forEach(opt => opt.classList.remove('selected'));
+                engravingElement.classList.add('selected');
+
+                // Show the correct options section
+                document.querySelectorAll('.engraving-type-options').forEach(opt => {
+                    opt.style.display = 'none';
+                });
+                document.getElementById(`${editDesignData.engravingType}-options`).style.display = 'block';
+            }
+
+            // Load text values if they exist
+            if (editDesignData.textValues) {
+                const textInputs = document.querySelectorAll('.text-input');
+                for (let i = 1; i <= 8; i++) {
+                    const textValue = editDesignData.textValues[`text${i}`];
+                    if (textValue && textInputs[i - 1]) {
+                        textInputs[i - 1].value = textValue;
+                    }
+                }
+            }
+
+            // Load preview HTML if it exists
+            if (editDesignData.previewHTML) {
+                const square = document.querySelector('.square');
+                square.innerHTML = editDesignData.previewHTML;
+
+                // Re-apply the selected color
+                boxes.forEach(box => {
+                    box.style.backgroundColor = editDesignData.color;
+                });
+
+                // Parse icons from preview HTML
+                parseIconsFromPreview(editDesignData.previewHTML);
+            }
+
+            // Update preview based on engraving type
+            updatePreview(editDesignData.engravingType);
+        }
+
+        // Function to parse icons from preview HTML
+        function parseIconsFromPreview(previewHTML) {
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = previewHTML;
+
+            const corners = tempDiv.querySelectorAll('.corner');
+            corners.forEach((corner, index) => {
+                const img = corner.querySelector('img');
+                if (img && img.src) {
+                    const match = img.src.match(/\/(\d+)\.png$/);
+                    if (match && match[1]) {
+                        const iconNumber = parseInt(match[1]);
+                        const position = index + 1;
+                        currentIcons[position] = iconNumber;
+
+                        // Update icon option display
+                        const iconOption = document.querySelector(`.icon-option[data-position="${position}"]`);
+                        if (iconOption) {
+                            const iconPlus = iconOption.querySelector('.icon-plus');
+                            if (iconPlus) iconPlus.style.display = 'none';
+
+                            let iconImg = iconOption.querySelector('img');
+                            if (!iconImg) {
+                                iconImg = document.createElement('img');
+                                iconImg.className = 'icon-preview';
+                                iconImg.style.width = '32px';
+                                iconImg.style.height = '32px';
+                                iconOption.insertBefore(iconImg, iconOption.querySelector('.icon-text'));
+                            }
+
+                            iconImg.src = `./icons/${iconNumber}.png`;
+                            iconImg.alt = `Icon ${iconNumber}`;
+                            iconOption.classList.add('selected');
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize edit mode if needed
+        if (isEditing && editDesignData) {
+            loadEditData();
+        }
+
+        colorOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                // Remove selected class from all options
+                colorOptions.forEach(opt => opt.classList.remove('selected'));
+                // Add selected class to clicked option
+                option.classList.add('selected');
+
+                // Get the selected color
+                const selectedColor = option.getAttribute('data-color');
+
+                // Update ALL box backgrounds (not just the initial ones)
+                document.querySelectorAll('.box').forEach(box => {
+                    box.style.backgroundColor = selectedColor;
+                });
+            });
+        });
+
+        // Engraving type selection
+        const engravingOptions = document.querySelectorAll('.engraving-option');
+        const engravingTypeOptions = document.querySelectorAll('.engraving-type-options');
+
+        engravingOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                // Remove selected class from all options
+                engravingOptions.forEach(opt => opt.classList.remove('selected'));
+                // Add selected class to clicked option
+                option.classList.add('selected');
+
+                // Get the selected type
+                const selectedType = option.getAttribute('data-type');
+
+                // Hide all options
+                engravingTypeOptions.forEach(opt => {
+                    opt.style.display = 'none';
+                });
+
+                // Show selected options
+                document.getElementById(`${selectedType}-options`).style.display = 'block';
+
+                // Update preview based on selected type
+                updatePreview(selectedType);
+            });
+        });
+
+        // Text input handling
+        const textInputs = document.querySelectorAll('.text-input');
+        textInputs.forEach(input => {
+            input.addEventListener('input', () => {
+                // Enforce character limit
+                if (input.value.length > 7) {
+                    input.value = input.value.substring(0, 7);
+                }
+                updateTextPreview();
+            });
+        });
+
+        // Icon selection handling
+        const iconOptions = document.querySelectorAll('.icon-option');
+        iconOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                currentIconPosition = option.getAttribute('data-position');
+                openIconModal();
+            });
+        });
+        // Save configuration button
+        const saveBtn = document.getElementById('save-config');
+        saveBtn.addEventListener('click', () => {
+            openNameModal();
+        });
+
+        // Design name modal functionality
+        const designNameModal = document.getElementById('designNameModal');
+        const designLabelInput = document.getElementById('design-label');
+        const saveDesignBtn = document.getElementById('saveDesignBtn');
+
+        function openNameModal() {
+            designNameModal.style.display = 'flex';
+            designLabelInput.value = ''; // Clear any previous input
+            designLabelInput.focus();
+        }
+
+        function closeNameModal() {
+            designNameModal.style.display = 'none';
+        }
+
+        // Save design with custom label
+        saveDesignBtn.addEventListener('click', () => {
+            const designLabel = designLabelInput.value.trim();
+
+            if (!designLabel) {
+                alert('Please enter a name for your design');
+                designLabelInput.focus();
+                return;
+            }
+
+            // Get current configuration
+            const selectedColor = document.querySelector('.color-option.selected').getAttribute('data-color');
+            const selectedColorName = document.querySelector('.color-option.selected').getAttribute('data-name');
+            const selectedEngravingType = document.querySelector('.engraving-option.selected').getAttribute('data-type');
+
+            // Get the preview HTML
+            const square = document.querySelector('.square');
+            const previewHTML = square.innerHTML;
+
+            // Get text values for all 8 positions
+            const textValues = getTextValues();
+
+            // Create design object WITH THE CUSTOM LABEL
+            const design = {
+                id: isEditing ? editDesignId : Date.now().toString(),
+                color: selectedColor,
+                colorName: selectedColorName,
+                engravingType: selectedEngravingType,
+                previewHTML: previewHTML,
+                fileName: new Date().toLocaleString(),
+                timestamp: new Date().toISOString(),
+                textValues: textValues,
+                switchLabel: designLabel  // ADD THIS LINE - this is the custom label
+            };
+
+            // Get existing designs from localStorage
+            let designs = JSON.parse(localStorage.getItem('lumiDesigns') || '[]');
+
+            if (isEditing) {
+                // Update existing design
+                const index = designs.findIndex(d => d.id === editDesignId);
+                if (index !== -1) {
+                    designs[index] = design;
+                }
+                // Clear edit mode
+                sessionStorage.removeItem('editDesignData');
+                sessionStorage.removeItem('isEditing');
+                sessionStorage.removeItem('editDesignId');
+            } else {
+                // Add new design
+                designs.push(design);
+            }
+
+            // Save back to localStorage
+            localStorage.setItem('lumiDesigns', JSON.stringify(designs));
+
+            closeNameModal();
+
+            // Show success message
+            setTimeout(() => {
+                alert(isEditing ? 'Design updated successfully!' : 'Design saved successfully!');
+                window.location.href = 'designs.html';
+            }, 100);
+        });
+
+        // Close modal when clicking outside
+        window.addEventListener('click', (e) => {
+            if (e.target === designNameModal) {
+                closeNameModal();
+            }
+        });
+
+        // Allow pressing Enter to save
+        designLabelInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                saveDesignBtn.click();
+            }
+        });
+
+        // Modal functionality
+        const modal = document.getElementById('iconModal');
+        const closeModal = document.querySelector('.close-modal');
+        const iconGridModal = document.getElementById('iconGridModal');
+
+        // Generate 87 icon options in the modal
+        function generateIcons() {
+            iconGridModal.innerHTML = '';
+            for (let i = 1; i <= 87; i++) {
+                const iconOption = document.createElement('div');
+                iconOption.className = 'icon-modal-option';
+                iconOption.setAttribute('data-icon', i);
+
+                // Create image element for the icon
+                const iconImg = document.createElement('img');
+                iconImg.className = 'icon-preview';
+                iconImg.alt = `Icon ${i}`;
+
+                // Use local icon paths
+                iconImg.src = `./icons/${i}.png`;
+
+                // Add loading state
+                iconImg.onload = () => {
+                    iconImg.classList.remove('loading');
+                };
+
+                iconImg.onerror = () => {
+                    // If icon fails to load, show a placeholder
+                    iconImg.src = `data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiBmaWxsPSIjM0I4MkY2Ii8+Cjx0ZXh0IHg9IjI0IiB5PSIyOCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE0IiBmaWxsPSJ3aGl0ZSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+${i}</dGV4dD4KPC9zdmc+`;
+                };
+
+                const iconNumber = document.createElement('div');
+                iconNumber.className = 'icon-number';
+                iconNumber.textContent = `Icon ${i}`;
+
+                iconOption.appendChild(iconImg);
+                iconOption.appendChild(iconNumber);
+
+                iconOption.addEventListener('click', () => {
+                    selectIcon(i);
+                });
+
+                iconGridModal.appendChild(iconOption);
+            }
+        }
+
+        // Initialize icons
+        generateIcons();
+
+        // Open modal function
+        function openIconModal() {
+            modal.style.display = 'flex';
+        }
+
+        // Close modal function
+        function closeModalFunc() {
+            modal.style.display = 'none';
+        }
+
+        // Close modal when clicking the X or outside the modal
+        closeModal.addEventListener('click', closeModalFunc);
+        window.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeModalFunc();
+            }
+        });
+
+        // Select icon function
+        function selectIcon(iconNumber) {
+            if (currentIconPosition) {
+                const position = parseInt(currentIconPosition);
+                currentIcons[position] = iconNumber;
+
+                // Update the icon option display
+                const iconOption = document.querySelector(`.icon-option[data-position="${currentIconPosition}"]`);
+                const iconPlus = iconOption.querySelector('.icon-plus');
+
+                // Replace the plus with the selected icon
+                iconPlus.style.display = 'none';
+
+                // Create or update the icon image
+                let iconImg = iconOption.querySelector('img');
+                if (!iconImg) {
+                    iconImg = document.createElement('img');
+                    iconImg.className = 'icon-preview';
+                    iconImg.style.width = '32px';
+                    iconImg.style.height = '32px';
+                    iconOption.insertBefore(iconImg, iconOption.querySelector('.icon-text'));
+                }
+
+                // Set the actual icon image source
+                iconImg.src = `./icons/${iconNumber}.png`;
+                iconImg.alt = `Icon ${iconNumber}`;
+
+                // Mark as selected
+                iconOption.classList.add('selected');
+
+                // Update preview
+                updateIconPreview();
+            }
+
+            closeModalFunc();
+        }
+
+        // Function to update preview based on engraving type
+        function updatePreview(type) {
+            // Reset all corners
+            const corners = document.querySelectorAll('.corner');
+            corners.forEach(corner => {
+                corner.innerHTML = '';
+            });
+
+            // Apply normal engraving (dashes) by default
+            if (type === 'normal') {
+                corners.forEach(corner => {
+                    corner.innerHTML = '—';
+                });
+            }
+
+            // Update based on specific type
+            if (type === 'text') {
+                updateTextPreview();
+            } else if (type === 'icon') {
+                updateIconPreview();
+            }
+        }
+
+        // Function to update text preview
+        function updateTextPreview() {
+            const textInputs = document.querySelectorAll('.text-input');
+
+            // Box 1 corners
+            document.getElementById('box1-tl').textContent = textInputs[0].value || '';
+            document.getElementById('box1-tr').textContent = textInputs[1].value || '';
+            document.getElementById('box1-bl').textContent = textInputs[2].value || '';
+            document.getElementById('box1-br').textContent = textInputs[3].value || '';
+
+            // Box 2 corners
+            document.getElementById('box2-tl').textContent = textInputs[4].value || '';
+            document.getElementById('box2-tr').textContent = textInputs[5].value || '';
+            document.getElementById('box2-bl').textContent = textInputs[6].value || '';
+            document.getElementById('box2-br').textContent = textInputs[7].value || '';
+        }
+
+        // Function to update icon preview
+        function updateIconPreview() {
+            // Update each corner with its icon
+            for (let i = 1; i <= 8; i++) {
+                const cornerId = getCornerIdFromPosition(i);
+                const cornerElement = document.getElementById(cornerId);
+
+                if (cornerElement && currentIcons[i]) {
+                    cornerElement.innerHTML = `<img src="./icons/${currentIcons[i]}.png" alt="Icon" style="width: 55px; height: 55px;">`;
+                } else {
+                    cornerElement.innerHTML = '';
+                }
+            }
+        }
+
+        // Helper function to get corner ID from position number
+        function getCornerIdFromPosition(position) {
+            switch (position) {
+                case 1: return 'box1-tl';
+                case 2: return 'box1-tr';
+                case 3: return 'box1-bl';
+                case 4: return 'box1-br';
+                case 5: return 'box2-tl';
+                case 6: return 'box2-tr';
+                case 7: return 'box2-bl';
+                case 8: return 'box2-br';
+                default: return '';
+            }
+        }
+
+        // Function to get all text values
+        function getTextValues() {
+            const textValues = {};
+
+            // Get values from text inputs
+            const textInputs = document.querySelectorAll('.text-input');
+            if (textInputs.length > 0) {
+                for (let i = 0; i < 8; i++) {
+                    textValues[`text${i + 1}`] = textInputs[i].value || '';
+                }
+            }
+
+            return textValues;
+        }
+
+        // Initialize with normal engraving if not in edit mode
+        if (!isEditing) {
+            updatePreview('normal');
+        }
+    </script>
+
+    <script>
+        // Block page if not logged in
+        const isLoggedIn = sessionStorage.getItem('lumi_authenticated');
+
+        if (!isLoggedIn) {
+            window.location.href = 'login.html';
+        }
+    </script>
+
+</body>
+
+</html>
